@@ -2,7 +2,7 @@
   "name": "solidity-lsp-rs",
   "displayName": "Solidity LSP",
   "description": "Solidity language support for Foundry, Hardhat 2/3, ApeWorX, Brownie, Truffle and plain files: import resolution, completion, go to definition, compiler errors, formatter, deploy and debug.",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "publisher": "emirbugra",
   "license": "MIT",
   "engines": {
