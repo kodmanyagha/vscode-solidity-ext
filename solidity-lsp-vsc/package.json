@@ -2,7 +2,7 @@
   "name": "solidity-lsp-rs",
   "displayName": "Solidity – Fast IntelliSense, Compiler & Deploy",
   "description": "Solidity language support for Foundry, Hardhat 2/3, ApeWorX, Brownie, Truffle and plain files: import resolution, completion, go to definition, compiler errors, formatter, deploy and debug.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "emirbugra",
   "license": "MIT",
   "engines": {
