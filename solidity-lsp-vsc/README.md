@@ -1,4 +1,4 @@
-# Solidity – Fast IntelliSense, Compiler & Deploy
+# Solidity LSP
 
 Solidity support that works in every kind of project: Foundry, Hardhat 2 and 3, ApeWorX, Brownie, Truffle and plain `.sol` files.
 The project root is found for each file, also when the Solidity project lives in a sub folder of a bigger repository.
