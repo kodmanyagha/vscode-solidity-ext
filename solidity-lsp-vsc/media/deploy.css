@@ -1,0 +1,29 @@
+body { font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); color: var(--vscode-foreground); padding: 0 12px 24px; }
+h3 { margin: 18px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .75; }
+label { display: block; margin: 8px 0 3px; opacity: .85; }
+select, input { width: 100%; box-sizing: border-box; background: var(--vscode-input-background); color: var(--vscode-input-foreground); border: 1px solid var(--vscode-input-border, transparent); padding: 4px 6px; border-radius: 2px; }
+button { cursor: pointer; border: 0; border-radius: 2px; padding: 5px 10px; background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
+button:hover { background: var(--vscode-button-hoverBackground); }
+button.secondary { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); }
+button:disabled { opacity: .5; cursor: default; }
+.row { display: flex; gap: 6px; align-items: center; }
+.row > * { flex: 1; }
+.row > .fixed { flex: 0 0 auto; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; background: var(--vscode-badge-background); color: var(--vscode-badge-foreground); }
+.card { border: 1px solid var(--vscode-panel-border); border-radius: 4px; margin: 8px 0; }
+.card > .head { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: var(--vscode-sideBarSectionHeader-background); gap: 6px; }
+.card > .body { padding: 6px 8px; }
+.fn { margin: 6px 0; }
+.fn .row { margin-top: 2px; }
+.fn button { min-width: 90px; text-align: left; }
+.fn button.view { background: #1f6feb; color: white; }
+.fn button.write { background: #d9822b; color: white; }
+.fn button.payable { background: #c9302c; color: white; }
+.out { white-space: pre-wrap; word-break: break-all; margin: 3px 0 0; padding: 4px 6px; border-radius: 3px; background: var(--vscode-textCodeBlock-background); font-family: var(--vscode-editor-font-family); }
+.out.error { color: var(--vscode-errorForeground); }
+.muted { opacity: .7; }
+.history { margin: 6px 0; padding: 6px 8px; border-left: 3px solid var(--vscode-panel-border); }
+.history.ok { border-color: #2ea043; }
+.history.failed { border-color: #f85149; }
+.mono { font-family: var(--vscode-editor-font-family); word-break: break-all; }
+.busy { position: sticky; top: 0; padding: 4px 8px; background: var(--vscode-editorInfo-background, #1f6feb33); }

@@ -1,0 +1,150 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Solidity",
+  "scopeName": "source.solidity",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#pragma" },
+    { "include": "#import" },
+    { "include": "#declarations" },
+    { "include": "#statements" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.documentation.solidity",
+          "begin": "/\\*\\*(?!/)",
+          "end": "\\*/",
+          "patterns": [{ "include": "#natspec" }]
+        },
+        { "name": "comment.block.solidity", "begin": "/\\*", "end": "\\*/" },
+        {
+          "name": "comment.line.documentation.solidity",
+          "begin": "///",
+          "end": "$",
+          "patterns": [{ "include": "#natspec" }]
+        },
+        { "name": "comment.line.double-slash.solidity", "match": "//.*$" }
+      ]
+    },
+    "natspec": {
+      "patterns": [
+        {
+          "match": "(@(?:notice|dev|title|author|param|return|inheritdoc|custom:[A-Za-z0-9_-]+|see|details))\\b\\s*([A-Za-z_][A-Za-z0-9_]*)?",
+          "captures": {
+            "1": { "name": "storage.type.class.natspec.solidity" },
+            "2": { "name": "variable.parameter.natspec.solidity" }
+          }
+        }
+      ]
+    },
+    "pragma": {
+      "begin": "\\b(pragma)\\b",
+      "beginCaptures": { "1": { "name": "keyword.control.pragma.solidity" } },
+      "end": ";",
+      "patterns": [
+        { "match": "\\b(solidity|abicoder|experimental)\\b", "name": "entity.name.tag.pragma.solidity" },
+        { "match": "[\\^~<>=]+\\s*[0-9]+(?:\\.[0-9x*]+)*|[0-9]+(?:\\.[0-9x*]+)+", "name": "constant.numeric.version.solidity" }
+      ]
+    },
+    "import": {
+      "begin": "\\b(import)\\b",
+      "beginCaptures": { "1": { "name": "keyword.control.import.solidity" } },
+      "end": ";",
+      "patterns": [
+        { "include": "#comments" },
+        { "match": "\\b(from|as)\\b", "name": "keyword.control.import.solidity" },
+        { "include": "#strings" },
+        { "match": "\\*", "name": "keyword.operator.wildcard.solidity" }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "\\b(abstract\\s+contract|contract|interface|library)\\s+([A-Za-z_$][A-Za-z0-9_$]*)",
+          "captures": {
+            "1": { "name": "storage.type.contract.solidity" },
+            "2": { "name": "entity.name.type.class.solidity" }
+          }
+        },
+        {
+          "match": "\\b(struct|enum|event|error|type)\\s+([A-Za-z_$][A-Za-z0-9_$]*)",
+          "captures": {
+            "1": { "name": "storage.type.solidity" },
+            "2": { "name": "entity.name.type.solidity" }
+          }
+        },
+        {
+          "match": "\\b(function|modifier)\\s+([A-Za-z_$][A-Za-z0-9_$]*)",
+          "captures": {
+            "1": { "name": "storage.type.function.solidity" },
+            "2": { "name": "entity.name.function.solidity" }
+          }
+        },
+        { "match": "\\b(constructor|fallback|receive)\\b(?=\\s*\\()", "name": "storage.type.function.solidity" },
+        { "match": "\\b(is|using|for|global|layout|at)\\b", "name": "keyword.other.solidity" }
+      ]
+    },
+    "statements": {
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#strings" },
+        { "include": "#numbers" },
+        { "include": "#keywords" },
+        { "include": "#types" },
+        { "include": "#builtins" },
+        { "include": "#calls" },
+        { "include": "#operators" }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        { "name": "string.quoted.double.solidity", "begin": "(?:hex|unicode)?\"", "end": "\"", "patterns": [{ "match": "\\\\.", "name": "constant.character.escape.solidity" }] },
+        { "name": "string.quoted.single.solidity", "begin": "(?:hex|unicode)?'", "end": "'", "patterns": [{ "match": "\\\\.", "name": "constant.character.escape.solidity" }] }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        { "match": "\\b0[xX][0-9a-fA-F_]+\\b", "name": "constant.numeric.hex.solidity" },
+        { "match": "\\b[0-9][0-9_]*(?:\\.[0-9_]+)?(?:[eE][+-]?[0-9]+)?\\b", "name": "constant.numeric.decimal.solidity" },
+        { "match": "\\b(wei|gwei|ether|finney|szabo|seconds|minutes|hours|days|weeks|years)\\b", "name": "keyword.other.unit.solidity" }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        { "match": "\\b(if|else|for|while|do|break|continue|return|try|catch|throw|emit|revert|assembly|unchecked)\\b", "name": "keyword.control.solidity" },
+        { "match": "\\b(public|private|internal|external|pure|view|payable|nonpayable|virtual|override|abstract|constant|immutable|indexed|anonymous|transient|memory|storage|calldata|returns)\\b", "name": "storage.modifier.solidity" },
+        { "match": "\\b(new|delete)\\b", "name": "keyword.operator.new.solidity" },
+        { "match": "\\b(true|false)\\b", "name": "constant.language.boolean.solidity" },
+        { "match": "\\b(this|super)\\b", "name": "variable.language.solidity" },
+        { "match": "\\b(mapping)\\b", "name": "storage.type.mapping.solidity" }
+      ]
+    },
+    "types": {
+      "patterns": [
+        { "match": "\\b(address|bool|string|bytes|byte|var)\\b", "name": "support.type.primitive.solidity" },
+        { "match": "\\b(u?int(?:8|16|24|32|40|48|56|64|72|80|88|96|104|112|120|128|136|144|152|160|168|176|184|192|200|208|216|224|232|240|248|256)?)\\b", "name": "support.type.primitive.solidity" },
+        { "match": "\\bbytes(?:[1-9]|[12][0-9]|3[0-2])\\b", "name": "support.type.primitive.solidity" },
+        { "match": "\\b(u?fixed(?:[0-9]+x[0-9]+)?)\\b", "name": "support.type.primitive.solidity" }
+      ]
+    },
+    "builtins": {
+      "patterns": [
+        { "match": "\\b(msg|block|tx|abi)\\b(?=\\.)", "name": "support.variable.builtin.solidity" },
+        { "match": "\\b(require|assert|keccak256|sha256|ripemd160|ecrecover|addmod|mulmod|selfdestruct|gasleft|blockhash|blobhash)\\b(?=\\s*\\()", "name": "support.function.builtin.solidity" }
+      ]
+    },
+    "calls": {
+      "patterns": [
+        { "match": "\\b([A-Za-z_$][A-Za-z0-9_$]*)(?=\\s*\\()", "name": "entity.name.function.call.solidity" }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        { "match": "=>|->|:=", "name": "keyword.operator.arrow.solidity" },
+        { "match": "\\+\\+|--|\\*\\*|<<|>>|&&|\\|\\||[=!<>]=|[+\\-*/%&|^]=?|[<>!~?:=]", "name": "keyword.operator.solidity" }
+      ]
+    }
+  }
+}

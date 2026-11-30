@@ -1,0 +1,32 @@
+[package]
+name = "solidity-lsp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "solidity-lsp"
+path = "src/main.rs"
+
+[dependencies]
+sol-syntax.workspace = true
+sol-project.workspace = true
+sol-solc.workspace = true
+sol-index.workspace = true
+sol-format.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+parking_lot.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+tracing-appender.workspace = true
+lsp-server.workspace = true
+lsp-types.workspace = true
+rayon.workspace = true
+ignore.workspace = true
+crossbeam-channel.workspace = true
+rustc-hash.workspace = true
+percent-encoding.workspace = true

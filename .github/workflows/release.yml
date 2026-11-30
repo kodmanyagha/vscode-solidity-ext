@@ -1,0 +1,84 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to the Marketplace and Open VSX
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  package:
+    name: Package (${{ matrix.vsce_target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, rust_target: x86_64-unknown-linux-gnu, vsce_target: linux-x64, binary: solidity-lsp }
+          - { os: ubuntu-24.04-arm, rust_target: aarch64-unknown-linux-gnu, vsce_target: linux-arm64, binary: solidity-lsp }
+          - { os: macos-latest, rust_target: x86_64-apple-darwin, vsce_target: darwin-x64, binary: solidity-lsp }
+          - { os: macos-latest, rust_target: aarch64-apple-darwin, vsce_target: darwin-arm64, binary: solidity-lsp }
+          - { os: windows-latest, rust_target: x86_64-pc-windows-msvc, vsce_target: win32-x64, binary: solidity-lsp.exe }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: solidity-lsp-rs
+          key: ${{ matrix.rust_target }}
+      - run: cargo build --release -p solidity-lsp --target ${{ matrix.rust_target }}
+        working-directory: solidity-lsp-rs
+      - run: |
+          mkdir -p solidity-lsp-vsc/server
+          cp solidity-lsp-rs/target/${{ matrix.rust_target }}/release/${{ matrix.binary }} solidity-lsp-vsc/server/
+        shell: bash
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+        working-directory: solidity-lsp-vsc
+      - run: npx vsce package --target ${{ matrix.vsce_target }} --no-dependencies
+        working-directory: solidity-lsp-vsc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix-${{ matrix.vsce_target }}
+          path: solidity-lsp-vsc/*.vsix
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: vsix-*
+          merge-multiple: true
+          path: vsix
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: vsix/*.vsix
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Publish to the Marketplace
+        if: ${{ startsWith(github.ref, 'refs/tags/') || inputs.publish }}
+        run: npx --yes @vscode/vsce publish --packagePath vsix/*.vsix
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      - name: Publish to Open VSX
+        if: ${{ (startsWith(github.ref, 'refs/tags/') || inputs.publish) && env.OVSX_PAT != '' }}
+        run: npx --yes ovsx publish --packagePath vsix/*.vsix
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}

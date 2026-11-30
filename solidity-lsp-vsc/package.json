@@ -1,0 +1,350 @@
+{
+  "name": "solidity-lsp-rs",
+  "displayName": "Solidity – Fast IntelliSense, Compiler & Deploy",
+  "description": "Solidity language support for Foundry, Hardhat 2/3, ApeWorX, Brownie, Truffle and plain files: import resolution, completion, go to definition, compiler errors, formatter, deploy and debug.",
+  "version": "0.1.0",
+  "publisher": "emirbugra",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Formatters",
+    "Debuggers",
+    "Testing"
+  ],
+  "keywords": [
+    "solidity",
+    "ethereum",
+    "foundry",
+    "hardhat",
+    "ape",
+    "brownie",
+    "truffle",
+    "smart contracts",
+    "evm",
+    "intellisense"
+  ],
+  "activationEvents": [
+    "onLanguage:solidity",
+    "workspaceContains:**/*.sol",
+    "onDebugResolve:solidity"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "solidity",
+        "aliases": [
+          "Solidity",
+          "solidity"
+        ],
+        "extensions": [
+          ".sol"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "solidity",
+        "scopeName": "source.solidity",
+        "path": "./syntaxes/solidity.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "solidity.restartServer",
+        "title": "Solidity: Restart Language Server"
+      },
+      {
+        "command": "solidity.projectInfo",
+        "title": "Solidity: Show Project Info"
+      },
+      {
+        "command": "solidity.compileFile",
+        "title": "Solidity: Compile Current File"
+      },
+      {
+        "command": "solidity.compileProject",
+        "title": "Solidity: Compile Project"
+      },
+      {
+        "command": "solidity.rescan",
+        "title": "Solidity: Rescan Projects"
+      },
+      {
+        "command": "solidity.openDeploy",
+        "title": "Solidity: Open Deploy & Run"
+      },
+      {
+        "command": "solidity.showLog",
+        "title": "Solidity: Show Server Log"
+      },
+      {
+        "command": "solidity.flattenFile",
+        "title": "Solidity: Flatten Current File"
+      },
+      {
+        "command": "solidity.copyAbi",
+        "title": "Solidity: Copy ABI of Contract"
+      },
+      {
+        "command": "solidity.runTests",
+        "title": "Solidity: Run Tests"
+      },
+      {
+        "command": "solidity.verifyContract",
+        "title": "Solidity: Verify Contract (Sourcify)"
+      },
+      {
+        "command": "solidity.showInheritance",
+        "title": "Solidity: Show Inheritance Graph"
+      },
+      {
+        "command": "solidity.analyze",
+        "title": "Solidity: Run Static Analysis"
+      },
+      {
+        "command": "solidity.showReferences",
+        "title": "Solidity: Show References"
+      },
+      {
+        "command": "solidity.debugTransaction",
+        "title": "Solidity: Debug Transaction"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "solidity.compileFile",
+          "when": "resourceLangId == solidity",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "solidity.showReferences",
+          "when": "false"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "solidity.compileFile",
+          "when": "resourceLangId == solidity",
+          "group": "solidity"
+        },
+        {
+          "command": "solidity.flattenFile",
+          "when": "resourceLangId == solidity",
+          "group": "solidity"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "solidity.compileFile",
+        "key": "ctrl+shift+b",
+        "mac": "cmd+shift+b",
+        "when": "editorLangId == solidity"
+      }
+    ],
+    "configuration": {
+      "title": "Solidity",
+      "properties": {
+        "solidity.server.path": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the solidity-lsp binary. Empty uses the bundled one."
+        },
+        "solidity.solc.path": {
+          "type": "string",
+          "default": "",
+          "description": "Use this solc binary for every compile."
+        },
+        "solidity.solc.version": {
+          "type": "string",
+          "default": "auto",
+          "description": "Solidity version. 'auto' reads the project config and the pragma lines."
+        },
+        "solidity.compile.onType": {
+          "type": "boolean",
+          "default": true,
+          "description": "Compile while typing to show compiler errors."
+        },
+        "solidity.compile.delayMs": {
+          "type": "number",
+          "default": 600,
+          "description": "Wait time after the last key press before compiling."
+        },
+        "solidity.compile.fullOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also build bytecode when a file is saved."
+        },
+        "solidity.roots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Project root folders. Use this only when the automatic search is wrong."
+        },
+        "solidity.remappings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Extra import remappings, for example @oz/=lib/openzeppelin/contracts/"
+        },
+        "solidity.formatter": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "forge",
+            "prettier",
+            "builtin",
+            "none"
+          ],
+          "default": "auto",
+          "description": "Which formatter is used."
+        },
+        "solidity.inlayHints.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show parameter names in calls."
+        },
+        "solidity.codeLens.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show reference counts and deploy links above contracts."
+        },
+        "solidity.diagnostics.unused": {
+          "type": "boolean",
+          "default": true,
+          "description": "Fade unused variables and imports."
+        },
+        "solidity.index.dependencies": {
+          "type": "boolean",
+          "default": true,
+          "description": "Index libraries (node_modules, lib) for auto import."
+        },
+        "solidity.defaultLicense": {
+          "type": "string",
+          "default": "MIT",
+          "description": "License used by the add SPDX quick fix."
+        },
+        "solidity.deploy.rpcUrl": {
+          "type": "string",
+          "default": "",
+          "description": "JSON-RPC URL for Deploy & Run. Empty uses the built-in VM."
+        },
+        "solidity.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Trace messages between VS Code and the server."
+        }
+      }
+    },
+    "semanticTokenTypes": [
+      {
+        "id": "error",
+        "superType": "event",
+        "description": "Custom error"
+      }
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "solidity",
+        "scopes": {
+          "error": [
+            "entity.name.type.error.solidity"
+          ],
+          "macro": [
+            "entity.name.function.modifier.solidity"
+          ]
+        }
+      }
+    ],
+    "snippets": [
+      {
+        "language": "solidity",
+        "path": "./snippets/solidity.json"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "solidity",
+        "label": "Solidity Transaction",
+        "languages": [
+          "solidity"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "properties": {
+              "txHash": {
+                "type": "string",
+                "description": "Transaction hash to replay"
+              },
+              "rpcUrl": {
+                "type": "string",
+                "description": "JSON-RPC URL of the node"
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "solidity",
+            "request": "launch",
+            "name": "Debug transaction",
+            "txHash": "0x",
+            "rpcUrl": "http://127.0.0.1:8545"
+          }
+        ]
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "solidity"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./ --noEmit && esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --sourcemap",
+    "watch": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --sourcemap --watch",
+    "package": "npm run compile && vsce package",
+    "vscode:prepublish": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --minify",
+    "test": "node scripts/test.mjs",
+    "test:vscode": "node test-vscode/run.js"
+  },
+  "dependencies": {
+    "ethers": "^6.17.0",
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.4.0"
+  },
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1e2230",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/emirbugra/vscode-solidity-ext"
+  }
+}

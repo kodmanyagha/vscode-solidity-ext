@@ -1,0 +1,8 @@
+[package]
+name = "sol-format"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+sol-syntax.workspace = true

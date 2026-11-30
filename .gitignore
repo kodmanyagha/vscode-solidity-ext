@@ -1,0 +1,35 @@
+# Rust
+/solidity-lsp-rs/target/
+**/*.rs.bk
+
+# VS Code extension
+/solidity-lsp-vsc/node_modules/
+/solidity-lsp-vsc/dist/
+/solidity-lsp-vsc/out/
+/solidity-lsp-vsc/out-test/
+/solidity-lsp-vsc/server/
+/solidity-lsp-vsc/.vscode-test/
+*.vsix
+*.tsbuildinfo
+coverage/
+
+# Caches and logs
+.cache/
+*.log
+npm-debug.log*
+
+# Secrets
+.env
+.env.*
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Claude Code
+.claude-sessions
+.claude/settings.local.json

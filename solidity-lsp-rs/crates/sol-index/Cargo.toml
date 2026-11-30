@@ -1,0 +1,15 @@
+[package]
+name = "sol-index"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+sol-syntax.workspace = true
+sol-project.workspace = true
+rustc-hash.workspace = true
+parking_lot.workspace = true
+tracing.workspace = true
+rayon.workspace = true
+ignore.workspace = true
+tiny-keccak = { version = "2.0.2", features = ["keccak"] }
