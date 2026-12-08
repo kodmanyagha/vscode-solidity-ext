@@ -9,7 +9,7 @@ The project root is found for each file, also when the Solidity project lives in
 - **Language features.** Completion (members, `using for`, auto import), go to definition, type definition, implementations, references, rename, hover (selector, NatSpec), signature help, inlay hints, code lens, outline, workspace symbols, semantic colors.
 - **Compiler errors while you type.** The right `solc` is chosen from the project config and `pragma`, downloaded once and reused.
 - **Quick fixes.** Import a missing name, add SPDX or pragma, `override`, `view`/`pure`, data location, implement missing functions, generate NatSpec, remove unused imports.
-- **Formatter.** `forge fmt`, Prettier (with the Solidity plugin) or a built-in re-indenter.
+- **Formatter.** `forge fmt` (uses the `[fmt]` section of `foundry.toml`), or a built-in re-indenter when Foundry is not installed.
 - **Deploy & Run.** Start anvil or use any RPC URL. Deploy, call, read events and revert reasons.
 - **Debugger.** Replay a transaction and step through the Solidity source.
 - **Tests.** Foundry tests in the Testing view.
@@ -27,7 +27,7 @@ Open the command palette and type `Solidity:`. Use **Solidity: Show Project Info
 | `solidity.remappings` | Extra remappings |
 | `solidity.solc.version` / `solidity.solc.path` | Fixed compiler |
 | `solidity.compile.onType` | Compile while typing |
-| `solidity.formatter` | `auto`, `forge`, `prettier`, `builtin`, `none` |
+| `solidity.formatter` | `auto`, `forge`, `builtin`, `none` |
 | `solidity.deploy.rpcUrl` | RPC URL for Deploy & Run |
 
 ## Requirements

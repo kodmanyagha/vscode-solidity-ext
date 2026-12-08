@@ -2,10 +2,10 @@ use crate::convert::uri_to_path;
 use crate::state::State;
 use lsp_types::{DocumentFormattingParams, DocumentRangeFormattingParams, FormattingOptions, Position, Range, TextEdit};
 use sol_format::{format_lines, format_text, Options};
-use sol_project::Framework;
-use std::io::Write;
-use std::path::Path;
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
 
 fn builtin_options(options: &FormattingOptions) -> Options {
     if options.insert_spaces {
@@ -15,40 +15,70 @@ fn builtin_options(options: &FormattingOptions) -> Options {
     }
 }
 
+const FORGE_TIMEOUT: Duration = Duration::from_secs(5);
+
 fn run_filter(mut command: Command, text: &str) -> Option<String> {
     let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;
     let mut stdin = child.stdin.take()?;
+    let mut stdout = child.stdout.take()?;
     let input = text.to_string();
     let writer = std::thread::spawn(move || {
         let _ = stdin.write_all(input.as_bytes());
     });
-    let output = child.wait_with_output().ok()?;
+    let reader = std::thread::spawn(move || {
+        let mut output = Vec::new();
+        let _ = stdout.read_to_end(&mut output);
+        output
+    });
+    let started = Instant::now();
+    let status = loop {
+        if let Some(status) = child.try_wait().ok()? {
+            break status;
+        }
+        if started.elapsed() > FORGE_TIMEOUT {
+            let _ = child.kill();
+            let _ = child.wait();
+            tracing::warn!("formatter timed out after {:?}", FORGE_TIMEOUT);
+            return None;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    };
     let _ = writer.join();
-    if !output.status.success() {
+    let output = reader.join().ok()?;
+    if !status.success() {
         return None;
     }
-    String::from_utf8(output.stdout).ok().filter(|result| !result.trim().is_empty())
+    String::from_utf8(output).ok().filter(|result| !result.trim().is_empty())
+}
+
+fn forge_name() -> &'static str {
+    if cfg!(windows) {
+        "forge.exe"
+    } else {
+        "forge"
+    }
+}
+
+fn find_forge() -> Option<PathBuf> {
+    let name = forge_name();
+    if let Some(paths) = std::env::var_os("PATH") {
+        for folder in std::env::split_paths(&paths) {
+            let candidate = folder.join(name);
+            if candidate.is_file() {
+                return Some(candidate);
+            }
+        }
+    }
+    let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE"))?;
+    let candidate = PathBuf::from(home).join(".foundry").join("bin").join(name);
+    candidate.is_file().then_some(candidate)
 }
 
 fn forge_format(root: &Path, text: &str) -> Option<String> {
-    let mut command = Command::new("forge");
+    let forge = find_forge()?;
+    let mut command = Command::new(forge);
     command.args(["fmt", "--raw", "-"]).current_dir(root);
     run_filter(command, text)
-}
-
-fn prettier_format(root: &Path, file: &Path, text: &str) -> Option<String> {
-    let mut folder = Some(root);
-    while let Some(current) = folder {
-        let binary = current.join("node_modules").join(".bin").join("prettier");
-        let plugin = current.join("node_modules").join("prettier-plugin-solidity");
-        if binary.is_file() && plugin.is_dir() {
-            let mut command = Command::new(binary);
-            command.arg("--stdin-filepath").arg(file).arg("--plugin").arg(plugin).current_dir(current);
-            return run_filter(command, text);
-        }
-        folder = current.parent();
-    }
-    None
 }
 
 fn external_format(state: &State, path: &Path, text: &str) -> Option<String> {
@@ -57,21 +87,11 @@ fn external_format(state: &State, path: &Path, text: &str) -> Option<String> {
         return None;
     }
     let project = state.projects.project_for_file(path);
-    let uses_foundry = project.has(Framework::Foundry);
-    let uses_node = project.has(Framework::HardhatTwo) || project.has(Framework::HardhatThree) || project.has(Framework::Truffle);
-    let try_forge = preference == "forge" || (preference == "auto" && uses_foundry);
-    let try_prettier = preference == "prettier" || (preference == "auto" && uses_node);
-    if try_forge {
-        if let Some(result) = forge_format(&project.root, text) {
-            return Some(result);
-        }
+    let result = forge_format(&project.root, text);
+    if result.is_none() {
+        tracing::debug!("forge fmt unavailable or failed for {}, using the built-in formatter", path.display());
     }
-    if try_prettier {
-        if let Some(result) = prettier_format(&project.root, path, text) {
-            return Some(result);
-        }
-    }
-    None
+    result
 }
 
 fn whole_document_edit(old: &str, new: String) -> Vec<TextEdit> {

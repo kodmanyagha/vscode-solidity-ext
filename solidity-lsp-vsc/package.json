@@ -65,7 +65,8 @@
       },
       {
         "command": "solidity.compileFile",
-        "title": "Solidity: Compile Current File"
+        "title": "Solidity: Compile Current File",
+        "icon": "$(tools)"
       },
       {
         "command": "solidity.compileProject",
@@ -205,12 +206,17 @@
           "enum": [
             "auto",
             "forge",
-            "prettier",
             "builtin",
             "none"
           ],
+          "enumDescriptions": [
+            "forge fmt when it is installed, otherwise the built-in formatter",
+            "Same as auto",
+            "Only the built-in re-indenter",
+            "No formatting"
+          ],
           "default": "auto",
-          "description": "Which formatter is used."
+          "description": "Which formatter is used. forge fmt reads the [fmt] section of foundry.toml."
         },
         "solidity.inlayHints.enabled": {
           "type": "boolean",
