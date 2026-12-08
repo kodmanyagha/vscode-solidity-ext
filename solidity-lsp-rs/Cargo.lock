@@ -694,14 +694,14 @@ checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
 name = "sol-format"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "sol-syntax",
 ]
 
 [[package]]
 name = "sol-index"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "ignore",
  "parking_lot",
@@ -715,7 +715,7 @@ dependencies = [
 
 [[package]]
 name = "sol-project"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "ignore",
  "parking_lot",
@@ -730,7 +730,7 @@ dependencies = [
 
 [[package]]
 name = "sol-solc"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "parking_lot",
  "rustc-hash",
@@ -745,14 +745,14 @@ dependencies = [
 
 [[package]]
 name = "sol-syntax"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "rustc-hash",
 ]
 
 [[package]]
 name = "solidity-lsp"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "crossbeam-channel",
  "ignore",
